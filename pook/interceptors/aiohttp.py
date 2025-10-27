@@ -27,6 +27,7 @@ RESPONSE_PATH = 'aiohttp.client_reqrep'
 
 class SimpleContent(EmptyStreamReader):
     def __init__(self, content, *args, **kwargs):
+        """TODO: Implement this function"""
         super().__init__(*args, **kwargs)
         self.content = content
 
