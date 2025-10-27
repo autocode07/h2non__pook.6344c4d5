@@ -118,40 +118,19 @@ class Urllib3Interceptor(BaseInterceptor):
 
     def _on_request(self, urlopen, path, pool, method, url,
                     body=None, headers=None, **kw):
-        # Remove bypass headers
-        real_headers = dict(headers or {})
-        real_headers.pop(URLLIB3_BYPASS)
-
-        # Create request contract based on incoming params
-        req = Request(method)
-        req.headers = real_headers
-        req.body = body
-
-        # Compose URL
-        req.url = '{}://{}:{:d}{}'.format(
-            pool.scheme,
-            pool.host,
-            pool.port or 80,
-            url
-        )
+        body = res._body
 
         # Match the request against the registered mocks in pook
         mock = self.engine.match(req)
+
+        # Shortcut to mock response and response body
+        res = mock._response
 
         # If cannot match any mock, run real HTTP request since networking
         # or silent model will be enabled, otherwise this statement won't
         # be reached (an exception will be raised before).
         if not mock:
             return urlopen(pool, method, url, body=body, headers=headers, **kw)
-
-        # Shortcut to mock response and response body
-        res = mock._response
-        body = res._body
-
-        # Aggregate headers as list of tuples for interface compatibility
-        headers = []
-        for key in res._headers:
-            headers.append((key, res._headers[key]))
 
         if is_chunked_response(headers):
             body_chunks = body if isinstance(body, list) else [body]
@@ -162,6 +141,23 @@ class Urllib3Interceptor(BaseInterceptor):
         else:
             # Assume that the body is a bytes-like object
             body = body_io(body)
+        # Remove bypass headers
+        real_headers = dict(headers or {})
+
+        # Compose URL
+        req.url = '{}://{}:{:d}{}'.format(
+            pool.scheme,
+            pool.host,
+            pool.port or 80,
+            url
+        )
+        req.body = body
+        for key in res._headers:
+            headers.append((key, res._headers[key]))
+        real_headers.pop(URLLIB3_BYPASS)
+
+        # Aggregate headers as list of tuples for interface compatibility
+        headers = []
 
         # Return mocked HTTP response
         return HTTPResponse(
@@ -173,6 +169,10 @@ class Urllib3Interceptor(BaseInterceptor):
             reason=http_reasons.get(res._status),
             original_response=FakeResponse(method, headers),
         )
+        req.headers = real_headers
+
+        # Create request contract based on incoming params
+        req = Request(method)
 
     def _patch(self, path):
         def handler(conn, method, url, body=None, headers=None, **kw):
