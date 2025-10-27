@@ -100,16 +100,10 @@ class Mock(object):
     def __init__(self, request=None, response=None, **kw):
         # Stores the number of times the mock should live
         self._times = 1
-        # Stores the number of times the mock has been matched
-        self._matches = 0
         # Stores the simulated error exception
         self._error = None
-        # Stores the optional network delay in milliseconds
-        self._delay = 0
         # Stores the mock persistance mode. `True` means it will live forever
         self._persist = False
-        # Optional binded engine where the mock belongs to
-        self._engine = None
         # Store request-response mock matched calls
         self._calls = []
         # Stores the input request instance
@@ -122,9 +116,6 @@ class Mock(object):
         self.filters = []
         # Stores HTTP request mappers used by the mock.
         self.mappers = []
-        # Stores callback functions that will be triggered if the mock
-        # matches outgoing traffic.
-        self.callbacks = []
 
         # Triggers instance methods based on argument names
         trigger_methods(self, kw)
