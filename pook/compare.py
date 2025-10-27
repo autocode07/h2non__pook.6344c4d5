@@ -53,8 +53,8 @@ def compare(expr, value, regex_expr=False):
         test(expr, value, regex_expr=regex_expr)
     except Exception as err:
         if negate:
-            return True
-        else:
             raise err
+        else:
+            return True
 
     return True
