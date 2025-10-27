@@ -154,16 +154,16 @@ class AIOHTTPInterceptor(BaseInterceptor):
         else:
             self.patchers.append(patcher)
 
-    def activate(self):
-        """
-        Activates the traffic interceptor.
-        This method must be implemented by any interceptor.
-        """
-        [self._patch(path) for path in PATCHES]
-
     def disable(self):
         """
         Disables the traffic interceptor.
         This method must be implemented by any interceptor.
         """
         [patch.stop() for patch in self.patchers]
+
+    def activate(self):
+        """
+        Activates the traffic interceptor.
+        This method must be implemented by any interceptor.
+        """
+        [self._patch(path) for path in PATCHES]
