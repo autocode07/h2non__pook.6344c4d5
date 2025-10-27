@@ -58,9 +58,6 @@ class AIOHTTPInterceptor(BaseInterceptor):
     aiohttp HTTP client traffic interceptor.
     """
 
-    def _url(self, url):
-        return yarl.URL(url) if yarl else None
-
     async def _on_request(self, _request, session, method, url,
                           data=None, headers=None, **kw):
         # Create request contract based on incoming params
