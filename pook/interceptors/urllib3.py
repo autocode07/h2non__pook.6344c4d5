@@ -150,8 +150,6 @@ class Urllib3Interceptor(BaseInterceptor):
 
         # Aggregate headers as list of tuples for interface compatibility
         headers = []
-        for key in res._headers:
-            headers.append((key, res._headers[key]))
 
         if is_chunked_response(headers):
             body_chunks = body if isinstance(body, list) else [body]
